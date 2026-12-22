@@ -133,6 +133,18 @@ module.exports = function (T, ev, today) {
     assert.ok(t.includes('400'), 'nie podwoiło mąki');
   }));
 
+  T('Przepis: własny mnożnik 3-10 z listy', async () => run({ settings: { name: 'Ala' }, recipes: [rec('r1', 'Ciasto', 'ciasta', [{ q: 200, u: 'g', n: 'mąki', raw: '200 g mąki' }])] }, null, async ({ page }) => {
+    await ev(page, () => A.openRecipe({ id: 'r1' }));
+    assert.ok((await ev(page, () => document.body.innerText)).includes('×3'), 'brak przycisku ×3');
+    await ev(page, () => A.scalePick());
+    const t = await ev(page, () => document.querySelector('#panel').innerText);
+    for (const k of [3, 4, 5, 6, 7, 8, 9, 10]) assert.ok(t.includes('×' + k), 'brak ×' + k);
+    await ev(page, () => A.setScale({ k: '5', close: '1' }));
+    const b = await ev(page, () => document.body.innerText);
+    assert.ok(b.includes('1000') || b.includes('1 000'), 'nie pomnożyło x5');
+    assert.ok(b.includes('×5'), 'przycisk nie pokazuje ×5');
+  }));
+
   T('Przepis: składniki do zakupów bez duplikatów', async () => run({ settings: { name: 'Ala' }, recipes: [rec('r1', 'Ciasto', 'ciasta', [{ q: 200, u: 'g', n: 'mąki', raw: '200 g mąki' }, { q: 2, u: '', n: 'jajka', raw: '2 jajka' }])] }, null, async ({ page }) => {
     await ev(page, () => { A.openRecipe({ id: 'r1' }); A.toShop({ id: 'r1' }); A.toShop({ id: 'r1' }); });
     assert.strictEqual(await ev(page, () => S.shopping.length), 2);

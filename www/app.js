@@ -1153,7 +1153,8 @@ function rcatBar() {
 function vRecipe(id) {
   const r = S.recipes.find(x => x.id === id);
   if (!r) return hdr('Przepis', true) + '<div class="muted">Nie znaleziono.</div>';
-  const seg = [0.5, 1, 2, 3].map(k => '<button class="' + (scale === k ? 'on' : '') + '" data-act="setScale" data-k="' + k + '">×' + String(k).replace('.', ',') + '</button>').join('');
+  const seg = [0.5, 1, 2].map(k => '<button class="' + (scale === k ? 'on' : '') + '" data-act="setScale" data-k="' + k + '">×' + String(k).replace('.', ',') + '</button>').join('') +
+    '<button class="' + (scale >= 3 ? 'on' : '') + '" data-act="scalePick">×' + (scale >= 3 ? scale : 3) + ' ▾</button>';
   const hero = '<div class="rhero">' + (r.image ? '<img src="' + esc(r.image) + '" alt="" onerror="this.remove()">' : '<div class="ph" style="height:100%">' + ic('cook', 96, 1.2) + '</div>') +
     '<button class="ibtn round fl" style="left:18px" data-act="back" aria-label="Wstecz">' + ic('back', 24, 2.2) + '</button>' +
     '<button class="ibtn round fl" style="right:18px" data-act="favRecipe" data-id="' + r.id + '" aria-label="Ulubiony">' + star(r.fav, 26) + '</button></div>';
@@ -2332,7 +2333,12 @@ const A = {
     $('#rPick').innerHTML = rpickHtml(); saveDraftSoon();
   },
   openRecipe: (d) => { scale = 1; go('recipe', d.id); },
-  setScale: (d) => { scale = parseFloat(d.k); render(); },
+  setScale: (d) => { scale = parseFloat(d.k); if (d.close) closeSheet(); render(); },
+  scalePick: () => {
+    sheet('<h1 style="font-size:22px">Własna liczba porcji</h1>' +
+      '<div class="muted" style="margin-bottom:10px">Wybierz, ile razy powiększyć przepis (od 3 do 10). Ilości wszystkich składników zostaną pomnożone przez wybraną liczbę, np. ×4 to cztery razy więcej niż w oryginalnym przepisie.</div>' +
+      '<div class="btns" style="flex-wrap:wrap">' + [3, 4, 5, 6, 7, 8, 9, 10].map(k => '<button class="btn' + (scale === k ? '' : ' ghost') + '" style="flex:1 0 22%" data-act="setScale" data-k="' + k + '" data-close="1">×' + k + '</button>').join('') + '</div>');
+  },
   favRecipe: (d) => { const r = byId(S.recipes, d.id); r.fav = !r.fav; save(); render(); },
   editRecipe: (d) => openRecipeEditor(byId(S.recipes, d.id), false),
   delRecipe: (d) => { if (confirm('Usunąć przepis?')) { S.recipes = S.recipes.filter(r => r.id !== d.id); save(); back(); } },
